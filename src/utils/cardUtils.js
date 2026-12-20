@@ -31,7 +31,15 @@ export const formatExpiry = (value) => {
 export const maskCardNumber = (number) => {
   const digits = number.replace(/\D/g, "");
 
-  if (!digits) return "•••• •••• •••• ••••";
-
-  return `•••• •••• •••• ${digits.slice(-4)}`;
+  if (!testCards.some((card) => card.number === digits)) {
+    return "•••• •••• •••• ••••";
+  }
+  const masked = "•".repeat(digits.length - 4) + digits.slice(-4);
+  return masked.match(/.{1,4}/g).join(" ");
 };
+
+export const testCards = [
+  { brand: "Visa", number: "4242424242424242", cvv: "123" },
+  { brand: "Mastercard", number: "5555555555554444", cvv: "123" },
+  { brand: "Amex", number: "378282246310005", cvv: "1234" },
+];

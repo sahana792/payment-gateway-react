@@ -1,5 +1,5 @@
 
-import { detectCardType } from "../utils/cardUtils";
+import { detectCardType, maskCardNumber } from "../utils/cardUtils";
 
 const CardPreview = ({ formData }) => {
   const cardType = detectCardType(formData.cardNumber);
@@ -7,12 +7,12 @@ const CardPreview = ({ formData }) => {
   return (
     <div className="credit-card">
       <div className="card-top">
-        <span>PAYMENT CARD</span>
+        <span>DEMO CARD</span>
         <span className="card-chip">▦</span>
       </div>
 
       <div className="card-number">
-        {formData.cardNumber || "•••• •••• •••• ••••"}
+        {maskCardNumber(formData.cardNumber)}
       </div>
 
       <div className="card-bottom">

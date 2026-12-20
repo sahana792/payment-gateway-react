@@ -55,6 +55,10 @@ npm run dev
 
 ## Payment Simulation
 
+The reviewer build provides preset cards and leaves only amount and currency editable. It runs the same simulated gateway, retries, and history. Run `npm run build -- --mode reviewer` to produce that build.
+
+Choose **Load a test card** to fill in sample Visa, Mastercard, or Amex details, then enter an amount and run a simulated payment. The checkout accepts only the sample card numbers. The preview masks the number, and the mock gateway receives only the transaction ID, amount, currency, and last four digits.
+
 The mock gateway randomly generates:
 
 - Success: 60%

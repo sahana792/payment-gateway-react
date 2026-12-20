@@ -65,7 +65,7 @@ export const usePayment = () => {
           currency: payload.currency,
           status: "Processing",
           timestamp: new Date().toISOString(),
-          cardLast4: payload.cardNumber.replace(/\D/g, "").slice(-4),
+          cardLast4: payload.cardLast4,
           attempts: 0,
           reason: "",
         };

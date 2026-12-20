@@ -1,5 +1,5 @@
 
-import { detectCardType } from "./cardUtils";
+import { detectCardType, testCards } from "./cardUtils";
 
 export const validateName = (name) => {
   if (!name.trim()) return "Cardholder name is required";
@@ -45,7 +45,11 @@ export const validateCardNumber = (number) => {
     doubleDigit = !doubleDigit;
   }
 
-  return sum % 10 === 0 ? "" : "Invalid card number";
+  if (sum % 10 !== 0) return "Invalid card number";
+  if (!testCards.some((card) => card.number === digits)) {
+    return "Choose a sample test card above.";
+  }
+  return "";
 };
 
 export const validateExpiry = (expiry) => {

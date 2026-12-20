@@ -24,8 +24,7 @@ function App() {
   const [selectedTransaction, setSelectedTransaction] =
     useState(null);
 
-  // Keep payment details temporarily in memory for retry.
-  // These details are not saved in localStorage.
+  // Keep the amount, currency, and masked card reference for retry.
   const [paymentPayload, setPaymentPayload] = useState(null);
 
   const isProcessing = paymentStatus === "Processing";
@@ -70,7 +69,7 @@ function App() {
 
           <div>
             <h1>PayFlow</h1>
-            <p>Secure Payment Gateway</p>
+            <p>Payment Gateway Demo</p>
           </div>
         </div>
 
@@ -83,14 +82,14 @@ function App() {
       {/* Hero section */}
       <section className="hero-section">
         <p className="eyebrow">
-          SIMPLE. FAST. SECURE.
+          TEST CARDS ONLY
         </p>
 
-        <h2>Complete Your Payment</h2>
+        <h2>Simulate a Payment</h2>
 
         <p>
-          Enter your payment details and experience our
-          simulated payment gateway.
+          Choose a sample card. Never enter real card details.
+          This demo does not charge money.
         </p>
       </section>
 

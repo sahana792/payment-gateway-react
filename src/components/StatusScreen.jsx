@@ -24,14 +24,14 @@ const StatusScreen = ({
       icon: "⏳",
       title: "Processing Payment",
       description:
-        "Please wait while we securely process your payment.",
+        "Waiting for the simulated payment gateway.",
     },
 
     Success: {
       icon: "✓",
       title: "Payment Successful!",
       description:
-        "Your payment has been completed successfully.",
+        "The simulated payment succeeded.",
     },
 
     Failed: {

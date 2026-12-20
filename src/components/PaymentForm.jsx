@@ -9,7 +9,7 @@ import {
   validateCVV,
   validateAmount,
 } from "../utils/validators";
-import { detectCardType } from "../utils/cardUtils";
+import { detectCardType, formatCardNumber, testCards } from "../utils/cardUtils";
 import { formatCurrency } from "../utils/formatters";
 
 const initialForm = {
@@ -21,12 +21,17 @@ const initialForm = {
   currency: "INR",
 };
 
+const reviewerMode = import.meta.env.MODE === "reviewer";
+
 const PaymentForm = ({ onPay, disabled }) => {
   const [formData, setFormData] = useState(initialForm);
 
   const [touched, setTouched] = useState({});
 
   const cardType = detectCardType(formData.cardNumber);
+  const selectedTestCard = testCards.find(
+    ({ number }) => formatCardNumber(number) === formData.cardNumber
+  );
 
   const errors = useMemo(
     () => ({
@@ -49,9 +54,24 @@ const PaymentForm = ({ onPay, disabled }) => {
     if (!isValid || disabled) return;
 
     onPay({
-      ...formData,
       amount: Number(formData.amount),
+      currency: formData.currency,
+      cardLast4: formData.cardNumber.replace(/\D/g, "").slice(-4),
     });
+  };
+
+  const handleTestCard = (event) => {
+    const card = testCards.find(({ brand }) => brand === event.target.value);
+    if (!card) return;
+
+    const expiryYear = String(new Date().getFullYear() + 3).slice(-2);
+    setFormData((previous) => ({
+      ...previous,
+      name: "Alex Morgan",
+      cardNumber: formatCardNumber(card.number),
+      expiry: `12/${expiryYear}`,
+      cvv: card.cvv,
+    }));
   };
 
   return (
@@ -59,43 +79,59 @@ const PaymentForm = ({ onPay, disabled }) => {
       <div className="payment-panel">
         <div className="section-heading">
           <h2>Payment Details</h2>
-          <p>Enter your card details to complete payment.</p>
+          <p>Load a sample card to try a simulated payment.</p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate autoComplete="off">
           <div className="form-group">
-            <label htmlFor="name">Cardholder Name</label>
-
-            <input
-              id="name"
-              placeholder="Enter cardholder name"
-              autoComplete="cc-name"
-              value={formData.name}
-              aria-invalid={Boolean(touched.name && errors.name)}
-              aria-describedby="name-error"
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  name: e.target.value,
-                }))
-              }
-              onBlur={() =>
-                setTouched((prev) => ({ ...prev, name: true }))
-              }
-            />
-
-            <small id="name-error" className="error">
-              {touched.name && errors.name}
-            </small>
+            <label htmlFor="testCard">Load a test card</label>
+            <select id="testCard" value={reviewerMode ? selectedTestCard?.brand ?? "" : ""}
+              onChange={handleTestCard}>
+              <option value="" disabled>Choose a sample card</option>
+              {testCards.map(({ brand, number }) => (
+                <option key={brand} value={brand}>
+                  {brand} ending in {number.slice(-4)}
+                </option>
+              ))}
+            </select>
           </div>
+          {!reviewerMode && (
+            <>
+              <div className="form-group">
+                <label htmlFor="name">Cardholder Name</label>
 
-          <CardInput
-            formData={formData}
-            setFormData={setFormData}
-            errors={errors}
-            touched={touched}
-            setTouched={setTouched}
-          />
+                <input
+                  id="name"
+                  placeholder="Enter cardholder name"
+                  autoComplete="off"
+                  value={formData.name}
+                  aria-invalid={Boolean(touched.name && errors.name)}
+                  aria-describedby="name-error"
+                  onChange={(e) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      name: e.target.value,
+                    }))
+                  }
+                  onBlur={() =>
+                    setTouched((prev) => ({ ...prev, name: true }))
+                  }
+                />
+
+                <small id="name-error" className="error">
+                  {touched.name && errors.name}
+                </small>
+              </div>
+
+              <CardInput
+                formData={formData}
+                setFormData={setFormData}
+                errors={errors}
+                touched={touched}
+                setTouched={setTouched}
+              />
+            </>
+          )}
 
           <div className="form-row">
             <div className="form-group">
@@ -163,7 +199,7 @@ const PaymentForm = ({ onPay, disabled }) => {
             type="submit"
             disabled={!isValid || disabled}
           >
-            {disabled ? "Processing..." : "Pay Securely"}
+            {disabled ? "Processing..." : "Run simulated payment"}
           </button>
 
           <p className="security-note">
