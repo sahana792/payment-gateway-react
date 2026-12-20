@@ -88,7 +88,9 @@ export const usePayment = () => {
     const controller = new AbortController();
     controllerRef.current = controller;
 
+    let timedOut = false;
     const timeout = setTimeout(() => {
+      timedOut = true;
       controller.abort();
     }, TIMEOUT_MS);
 
@@ -135,19 +137,21 @@ export const usePayment = () => {
       clearTimeout(timeout);
 
       if (error.name === "AbortError") {
-        const timeoutTransaction = {
+        const status = timedOut ? "Timeout" : "Cancelled";
+        const message = timedOut
+          ? "The payment request took too long. Please try again."
+          : "You cancelled the payment.";
+        const abortedTransaction = {
           ...updatedTransaction,
-          status: "Timeout",
+          status,
           timestamp: new Date().toISOString(),
-          reason: "Payment request timed out",
+          reason: message,
         };
 
-        setCurrentTransaction(timeoutTransaction);
-        setStatus("Timeout");
-        setResultMessage(
-          "The payment request took too long. Please try again."
-        );
-        addOrUpdateTransaction(timeoutTransaction);
+        setCurrentTransaction(abortedTransaction);
+        setStatus(status);
+        setResultMessage(message);
+        addOrUpdateTransaction(abortedTransaction);
       } else {
         const errorTransaction = {
           ...updatedTransaction,

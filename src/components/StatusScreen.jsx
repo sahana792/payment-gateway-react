@@ -8,6 +8,7 @@ const StatusScreen = ({
   transaction,
   attempt,
   onRetry,
+  onCancelPayment,
   onNewPayment,
 }) => {
   const headingRef = useRef(null);
@@ -111,7 +112,7 @@ const StatusScreen = ({
         {status === "Processing" && (
           <button
             className="secondary-button"
-            onClick={onNewPayment}
+            onClick={onCancelPayment}
           >
             Cancel Payment
           </button>
